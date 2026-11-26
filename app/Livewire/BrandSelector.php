@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Helpers\DateHelpers;
 use App\Models\Brand;
 use App\Models\BrandModel;
+use App\Models\KarshenasiRequest;
 use App\Models\Neighborhood;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -29,6 +30,10 @@ class BrandSelector extends Component
     public $neighborhoodSearch = '';
     public $neighborhoods = [];
     public $delivery_date = '';
+    public $time = '';
+    public $description = '';
+    public $showNeighborhoods = false;
+
 
     public function __construct()
     {
@@ -47,6 +52,15 @@ class BrandSelector extends Component
     {
         $this->delivery_date = $payload['date'];
     }
+
+    public function setTime($payload)
+    {
+        $this->time = $payload['time'];
+    }
+
+    public function setDescription($payload){
+        $this->description = $payload['description'];
+}
 
 
     public function mount()
@@ -110,14 +124,63 @@ class BrandSelector extends Component
             'neighborhood' => 'required',
             'address' => 'required|min:10',
             'delivery_date' => 'required',
+            'time' => 'required',
+            'model' => 'required',
+            'brand' => 'required',
         ]);
+
         $date = explode('/', $this->delivery_date);
         $gregorianDate = implode('-' ,DateHelpers::jalaliToGregorian($date[0], $date[1], $date[2])) ;
-//        dd(DateHelpers::gregorianToJalali(Carbon::make($gregorianDate)));
+        KarshenasiRequest::create([
+            'name' => $this->name,
+            'phone_number' => $this->phone,
+            'date' => $gregorianDate,
+            'time' => $this->time,
+            'neighborhood_id' => $this->neighborhood,
+            'address' => $this->address,
+            'brand_id' => $this->brand,
+            'brand_model_id' => $this->model,
+            'delivery_date' => $this->description
+        ]);
 
-        // You can store in DB here
-
+        $this->step = 1;
         session()->flash('success', 'سفارش شما با موفقیت ثبت شد ✨');
+
+
+        $this->reset([
+            'name',
+            'phone',
+            'neighborhood',
+            'address',
+            'delivery_date',
+            'time',
+            'brand',
+            'model',
+            'description',
+            'price'
+        ]);
+    }
+
+    public function updatedNeighborhoodSearch()
+    {
+        $this->showNeighborhoods = true;
+    }
+
+    public function selectNeighborhood($id)
+    {
+        $selected = Neighborhood::findOrFail($id);
+
+        $this->neighborhood = $selected->name;
+        $this->neighborhoodSearch = $selected->name;
+
+        $this->showNeighborhoods = false;
+    }
+
+    public function clearNeighborhood()
+    {
+        $this->neighborhood = '';
+        $this->neighborhoodSearch = '';
+        $this->showNeighborhoods = true;
     }
 
     public function goToUserForm()
@@ -151,7 +214,16 @@ class BrandSelector extends Component
             });
         });
 
-        return view('livewire.brand-selector', ['brands' => $this->brands])
+        $this->neighborhoods = Neighborhood::query()
+            ->where('n_city_id', 329)
+            ->when($this->neighborhoodSearch, function ($query) {
+                $query->where('name', 'like', '%' . $this->neighborhoodSearch . '%');
+            })
+            ->orderBy('name')
+            ->limit(15)
+            ->get();
+
+        return view('livewire.brand-selector', ['brands' => $this->brands,  'neighborhoods' => $this->neighborhoods,])
             ->layout('layouts.karshenasi-layout');
     }
 }

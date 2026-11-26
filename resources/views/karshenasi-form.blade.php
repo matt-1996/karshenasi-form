@@ -13,6 +13,7 @@
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         background: #f5f5f7;
         direction: rtl;
+        color: #ffff;
     }
 
     .apple-wrapper {
@@ -57,12 +58,18 @@
         position: relative;
     }
 
+    .apple-button:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+    }
+
     .apple-select {
         width: 100%;
         padding: 14px 16px;
         border-radius: 14px;
         border: 1px solid #d2d2d7;
-        background: #fafafa;
+        background: black;
         font-size: 15px;
         color: #1d1d1f;
         outline: none;
@@ -71,7 +78,7 @@
     }
 
     .apple-select:focus {
-        background: white;
+        background: black;
         border-color: #0071e3;
         box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
     }
@@ -270,6 +277,11 @@
     }
 
 
+    [x-cloak] {
+        display: none !important;
+    }
+
+
     .relative {
         position: relative;
     }
@@ -294,11 +306,43 @@
         opacity: 1; /* some browsers make it very faint otherwise */
     }
 
+    input[type="time"] {
+        color: #212529 !important;
+        background-color: #fff !important;
+        color-scheme: light;
+    }
+
+    input[type="time"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        filter: none;
+    }
+
     .apple-input:focus {
         outline: none;
         border-color: #0071e3;
         box-shadow: 0 0 0 3px rgba(0,113,227,0.15);
         background: #fff;  /* brighter background on focus */
+    }
+
+    select {
+        color: #212529 !important;
+        background-color: #fff !important;
+        color-scheme: light;
+    }
+
+    select option {
+        color: #212529 !important;
+        background-color: #fff !important;
+    }
+
+    select option:checked {
+        color: #fff !important;
+        background-color: #0d6efd !important;
+    }
+
+    select option:hover {
+        color: black !important;
+        background-color: #0d6efd !important;
     }
 
 

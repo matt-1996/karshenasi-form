@@ -13,8 +13,8 @@ class Brand extends Model
         'name',
     ];
 
-    public function brandModel(): Brand|\Illuminate\Database\Eloquent\Relations\HasMany
-    {
-        return $this->hasMany(\App\Models\BrandModel::class, 'brand_id', 'id');
-    }
+//    public function brandModel(): Brand|\Illuminate\Database\Eloquent\Relations\HasMany
+//    {
+//        return $this->hasMany(\App\Models\BrandModel::class, 'brand_id', 'id');
+//    }
 }
